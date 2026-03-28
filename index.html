@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Dream - Clínica de Fertilidad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fa; margin: 0; text-align: center; }
+    header { background: white; padding: 20px; }
+    header img { max-width: 250px; }
+    .box { background: white; margin: 40px auto; padding: 30px; max-width: 700px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    input, button { padding: 10px; margin: 10px; width: 80%; }
+    button { background: #1b7f6b; color: white; border: none; cursor: pointer; }
+    .hidden { display: none; }
+    iframe { width: 100%; height: 500px; border: none; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="Your Dream">
+</header>
+
+<div class="box" id="loginBox">
+  <h2>Área privada</h2>
+  <input type="password" id="password" placeholder="Introduce la contraseña">
+  <button onclick="login()">Acceder</button>
+  <p id="error" style="color:red;"></p>
+</div>
+
+<div class="box hidden" id="panel">
+  <h2>Documento clínico</h2>
+  <iframe id="pdfFrame"></iframe>
+  <button onclick="logout()">Cerrar sesión</button>
+  <h3>Subir documento</h3>
+  <input type="file" id="file">
+  <button onclick="uploadFile()">Subir</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+async function login() {
+  const pass = document.getElementById('password').value;
+  const res = await fetch('/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pass }),
+    credentials: 'include'
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('panel').classList.remove('hidden');
+    document.getElementById('pdfFrame').src = '/ficha';
+  } else {
+    document.getElementById('error').innerText = 'Contraseña incorrecta';
+  }
+}
+
+async function logout() {
+  await fetch('/logout', { method: 'POST', credentials: 'include' });
+  location.reload();
+}
+
+async function uploadFile() {
+  const fileInput = document.getElementById('file');
+  if (!fileInput.files[0]) { document.getElementById('msg').innerText = 'Selecciona un archivo primero'; return; }
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  const res = await fetch('/upload', { method: 'POST', body: formData, credentials: 'include' });
+  const data = await res.json();
+  document.getElementById('msg').innerText = data.message;
+}
+</script>
+
+</body>
+</html>
